@@ -264,7 +264,7 @@ That is why the recommended rollout is **[hybrid](https://datatracker.ietf.org/d
 
 ## 11. Try the demo
 
-This repository contains a runnable demonstration of Shor's algorithm breaking RSA with the textbook key n = 3233 = 61 × 53. Alice creates a key pair, Bob encrypts the letter "A", and Eve, who sees only the public key and the encrypted message, factors n with Shor's algorithm, rebuilds Alice's private key and reads the message.
+This repository contains a runnable demonstration of how Shor's algorithm could be used to hack RSA, shown on the textbook toy key n = 3233 = 61 × 53 with the quantum step simulated on an ordinary computer. Alice creates a key pair, Bob encrypts the letter "A", and Eve, who sees only the public key and the encrypted message, factors n with Shor's algorithm, rebuilds Alice's private key and reads the message.
 
 The quantum step comes in two versions. The **oracle** version treats it as a black box that returns the cycle length. The **simulated** version produces the measurements a real quantum computer would return, then runs the same classical steps a real attacker would use: continued fractions, combining several runs, and checking the result.
 

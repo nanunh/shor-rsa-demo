@@ -1,7 +1,9 @@
 # shor-rsa-demo
 
-A runnable, step-by-step demonstration of how **Shor's algorithm breaks RSA**,
-using small numbers so every value can be checked by hand.
+A runnable, step-by-step demonstration of **how Shor's algorithm could be used to hack RSA**,
+shown on a toy key small enough that every value can be checked by hand.
+It does not break real RSA keys: the quantum step is simulated on an ordinary
+computer, and real 2048-bit keys remain far beyond any quantum computer today.
 
 Three characters:
 

@@ -82,7 +82,7 @@ def main(argv=None):
     print(f"  Eve's d = {result['d']}   Alice's d = {priv.d}   -> {'MATCH' if ok_d else 'DIFFERENT'}")
     print(f"  Eve's m = {result['m']}   Bob's m   = {args.m}   -> {'MATCH' if ok_m else 'DIFFERENT'}"
           f"{as_char(args.m)}")
-    print("\n  RSA broken: the only step that needed a quantum computer was finding r."
+    print("\n  Toy RSA key broken: the only step that needed a quantum computer was finding r."
           if ok_d and ok_m else "\n  Something went wrong.")
     return 0 if ok_d and ok_m else 1
 
