@@ -1,6 +1,6 @@
 # RSA isn't broken. But the deadline to replace it just got closer.
 
-**Technical Brief, 6 December 2026.** For security, IT and architecture teams. This is a living document: it will be updated as facts are confirmed, and the commit history shows every change. It is the technical companion to the Executive Brief published on LinkedIn, the short version for leadership, and gives the detail behind it.
+**Technical Brief, 6 December 2026.** For security, IT and architecture teams. This is a living document: it will be updated as facts are confirmed, and the commit history shows every change. It is the technical companion to the [Executive Brief published on LinkedIn](https://www.linkedin.com/pulse/executive-brief-what-rsa-rumours-mean-your-nanu-swamy-ypwrc/), the short version for leadership, and gives the detail behind it.
 
 ![Status board: cracking RSA-2048 with today's computers is not possible; cracking RSA with quantum computers is not possible today; there is no evidence that anyone has cracked RSA with a new mathematical shortcut; a weakness in 256-bit elliptic-curve encryption is suspected but not confirmed.](images/status-board.png)
 

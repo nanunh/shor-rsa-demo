@@ -16,6 +16,7 @@ quantum computer.** Everything else is fast classical math.
 **New: [Technical Brief](TECHNICAL-BRIEF.md)** on the state of RSA in December 2026: the
 rumours versus the facts, what quantum computers can and can't do today, the
 RSA-896 break, and a prioritised action plan for IT teams.
+The short version for leadership is the [Executive Brief on LinkedIn](https://www.linkedin.com/pulse/executive-brief-what-rsa-rumours-mean-your-nanu-swamy-ypwrc/).
 
 > Toy code for teaching. No padding, tiny primes. Do not use it to protect anything.
 
