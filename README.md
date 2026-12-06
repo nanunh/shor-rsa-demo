@@ -73,6 +73,7 @@ PART 1  ALICE generates her keys
   private exponent   d = e^-1 mod phi = 2753
 
 PART 2  BOB encrypts a message with Alice's public key
+  message            m = 65  (ASCII code for 'A')
   ciphertext         c = m^e mod n = 65^17 mod 3233 = 2790
 
 PART 3  EVE attacks, knowing ONLY n, e and c

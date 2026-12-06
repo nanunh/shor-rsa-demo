@@ -16,6 +16,11 @@ from shor_rsa import (
 )
 
 
+def as_char(k):
+    """Describe k as an ASCII character, if it is a printable one."""
+    return f"  (ASCII code for '{chr(k)}')" if 32 <= k < 127 else ""
+
+
 def banner(title):
     print("\n" + "=" * 72)
     print(title)
@@ -50,7 +55,7 @@ def main(argv=None):
     # ------------------------------------------------------------------ Bob
     banner("PART 2  BOB encrypts a message with Alice's public key")
     c = encrypt(args.m, pub)
-    print(f"  message            m = {args.m}")
+    print(f"  message            m = {args.m}{as_char(args.m)}")
     print(f"  ciphertext         c = m^e mod n = {args.m}^{pub.e} mod {pub.n} = {c}")
     print(f"  (Alice can decrypt: c^d mod n = {c}^{priv.d} mod {pub.n} = {decrypt(c, pub.n, priv.d)})")
 
@@ -75,7 +80,8 @@ def main(argv=None):
     ok_d = result["d"] == priv.d
     ok_m = result["m"] == args.m
     print(f"  Eve's d = {result['d']}   Alice's d = {priv.d}   -> {'MATCH' if ok_d else 'DIFFERENT'}")
-    print(f"  Eve's m = {result['m']}   Bob's m   = {args.m}   -> {'MATCH' if ok_m else 'DIFFERENT'}")
+    print(f"  Eve's m = {result['m']}   Bob's m   = {args.m}   -> {'MATCH' if ok_m else 'DIFFERENT'}"
+          f"{as_char(args.m)}")
     print("\n  RSA broken: the only step that needed a quantum computer was finding r."
           if ok_d and ok_m else "\n  Something went wrong.")
     return 0 if ok_d and ok_m else 1
