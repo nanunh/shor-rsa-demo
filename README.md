@@ -18,15 +18,41 @@ quantum computer.** Everything else is fast classical math.
 ## Run it
 
 Requires Python 3.8+. `numpy` is only needed for the simulated quantum step.
+Everything installs into a local virtual environment (`.venv/` inside this
+folder), not into your global Python. Delete the folder to remove it.
+
+**Linux / macOS**
 
 ```bash
 git clone <this repo>
 cd shor-rsa-demo
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 python demo.py
 ```
 
-Options:
+**Windows (PowerShell)**
+
+```powershell
+git clone <this repo>
+cd shor-rsa-demo
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python demo.py
+```
+
+If PowerShell refuses to run the activate script, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use
+`.venv\Scripts\activate.bat` from cmd instead.
+
+Run `deactivate` when you're done. Next time, just activate again; no
+reinstall needed.
+
+No numpy at all? `python demo.py --mode oracle` runs with plain Python.
+
+Options (with the environment activated):
 
 ```bash
 python demo.py                      # 61 x 53, simulated quantum measurement (default)
