@@ -260,10 +260,10 @@ Step 1 (classical): gcd(3, 3233) = 1
 Step 2 (QUANTUM):   find the period r of 3^x mod 3233
   [quantum run 1] Q = 2^24, measured y = 15,873,827
     continued fractions: 123/130 -> candidate r = 130
-    check: 3^130 mod 3233 = 794, not 1; run again
+    check: 3^130 mod 3233 = 794 != 1 (only a divisor of r); run again and combine (lcm)
   [quantum run 2] Q = 2^24, measured y = 10,905,190
     continued fractions: 13/20 -> candidate r = 20
-    combined: lcm(130, 20) = 260; 3^260 mod 3233 = 1 -> r = 260
+    check: 3^260 mod 3233 = 1  -> period r = 260
 Step 3: 3^130 mod 3233 = 794
 Step 4: gcd(793, 3233) = 61, gcd(795, 3233) = 53
 Step 5: phi = 3120, d = 17^-1 mod 3120 = 2753

@@ -13,6 +13,10 @@ Three characters:
 The point it makes: **finding the period is the only step that needs a
 quantum computer.** Everything else is fast classical math.
 
+**New: [Technical Brief](TECHNICAL-BRIEF.md)** on the state of RSA in December 2026: the
+rumours versus the facts, what quantum computers can and can't do today, the
+RSA-896 break, and a prioritised action plan for IT teams.
+
 > Toy code for teaching. No padding, tiny primes. Do not use it to protect anything.
 
 ## Run it
@@ -24,7 +28,7 @@ folder), not into your global Python. Delete the folder to remove it.
 **Linux / macOS**
 
 ```bash
-git clone <this repo>
+git clone https://github.com/nanunh/shor-rsa-demo.git
 cd shor-rsa-demo
 python3 -m venv .venv
 source .venv/bin/activate
@@ -35,7 +39,7 @@ python demo.py
 **Windows (PowerShell)**
 
 ```powershell
-git clone <this repo>
+git clone https://github.com/nanunh/shor-rsa-demo.git
 cd shor-rsa-demo
 py -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -147,8 +151,8 @@ which is exactly what a real device would return.
 | | This demo | Real RSA-2048 |
 |---|---|---|
 | n | 3233 (12 bits) | 2048 bits (~617 digits) |
-| Quantum register | 24 qubits (Q = 2^24 >= n^2) | ~4096 logical qubits plus workspace |
-| Hardware needed | none (simulated) | Gidney (2025) estimate: under a million noisy physical qubits, under a week ([arXiv:2505.15917](https://arxiv.org/abs/2505.15917)) |
+| Quantum register | 24 qubits (Q = 2^24 >= n^2) | ~4096 logical qubits in the textbook circuit; ~1,450 in optimised 2026 designs (Sharma & Lau) |
+| Hardware needed | none (simulated) | Estimates range from 22,593 physical qubits (Alice & Bob, 2026, cat qubits) to under a million (Gidney, 2025, [arXiv:2505.15917](https://arxiv.org/abs/2505.15917)), running for days, on hardware that does not exist yet. See the [Technical Brief](TECHNICAL-BRIEF.md#5-can-a-quantum-computer-do-it-today). |
 | Exists today? | yes | no |
 
 ## Layout
@@ -159,4 +163,6 @@ shor_rsa/rsa_toy.py      key generation, encrypt, decrypt (textbook RSA)
 shor_rsa/period.py       period finding: classical oracle and simulated quantum
 shor_rsa/attack.py       Shor's classical wrapper + rebuilding the private key
 tests/                   unittest suite
+TECHNICAL-BRIEF.md       the state of RSA (Dec 2026): rumours, facts, action plan
+images/                  figures used by the Technical Brief
 ```
