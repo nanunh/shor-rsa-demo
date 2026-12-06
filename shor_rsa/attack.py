@@ -1,4 +1,4 @@
-"""Eve's attack: Shor's algorithm around a period finder.
+"""Eve's attack: Shor's algorithm around a cycle-length finder.
 
 The function signature is the point: Eve gets ONLY the public key (n, e)
 and the ciphertext c. Everything else she must work out herself.
@@ -11,11 +11,11 @@ from .rsa_toy import mod_inverse, decrypt
 
 
 def shor_factor(n: int, period_finder, rng: random.Random, log=print, first_a=None, max_tries=20):
-    """Factor n using a period finder. Returns (p, q).
+    """Factor n using a cycle-length finder. Returns (p, q).
 
     Steps (only step 2 is quantum):
       1. pick a; if gcd(a, n) > 1 we found a factor by luck
-      2. r = period of a^x mod n                      <- QUANTUM
+      2. r = cycle length of a^x mod n                <- QUANTUM
       3. need r even and a^(r/2) != -1 (mod n), else pick a new a
       4. p = gcd(a^(r/2) - 1, n), q = gcd(a^(r/2) + 1, n)
     """
@@ -29,7 +29,7 @@ def shor_factor(n: int, period_finder, rng: random.Random, log=print, first_a=No
             log("    lucky: a already shares a factor with n")
             return g, n // g
 
-        log(f"  Step 2 (QUANTUM):   find the period r of {a}^x mod {n}")
+        log(f"  Step 2 (QUANTUM):   find the cycle length r of {a}^x mod {n}")
         r = period_finder.find_period(a, n)
 
         log(f"  Step 3 (classical): is r = {r} usable?")

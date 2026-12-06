@@ -1,4 +1,4 @@
-"""Period finding: the ONE step of Shor's algorithm that needs a quantum computer.
+"""Cycle-length finding (order finding): the ONE step of Shor's algorithm that needs a quantum computer.
 
 Goal: given a and n, find the smallest r > 0 with a^r = 1 (mod n).
 
@@ -46,7 +46,7 @@ class ClassicalOracle:
 
     def find_period(self, a: int, n: int) -> int:
         r = brute_force_order(a, n)
-        self.log(f"    [oracle] period of {a}^x mod {n} is r = {r}")
+        self.log(f"    [oracle] cycle length of {a}^x mod {n} is r = {r}")
         return r
 
 
@@ -131,10 +131,10 @@ class SimulatedQuantum:
             # Combine runs: the true r is a multiple of every denominator seen.
             candidate = candidate * frac.denominator // gcd(candidate, frac.denominator)
             if pow(a, candidate, n) == 1:
-                self.log(f"        check: {a}^{candidate} mod {n} = 1  -> period r = {candidate}")
+                self.log(f"        check: {a}^{candidate} mod {n} = 1  -> cycle length r = {candidate}")
                 return candidate
             self.log(
                 f"        check: {a}^{candidate} mod {n} = {pow(a, candidate, n)} != 1 "
                 f"(only a divisor of r); run again and combine (lcm)"
             )
-        raise RuntimeError("period not found; increase max_runs")
+        raise RuntimeError("cycle length not found; increase max_runs")

@@ -10,7 +10,7 @@ Three characters:
 - **Eve** sees only the public key and the ciphertext. She factors n with
   Shor's algorithm, rebuilds Alice's private key and reads the message.
 
-The point it makes: **finding the period is the only step that needs a
+The point it makes: **finding the cycle length is the only step that needs a
 quantum computer.** Everything else is fast classical math.
 
 **New: [Technical Brief](TECHNICAL-BRIEF.md)** on the state of RSA in December 2026: the
@@ -82,13 +82,13 @@ PART 2  BOB encrypts a message with Alice's public key
 
 PART 3  EVE attacks, knowing ONLY n, e and c
   Step 1 (classical): gcd(3, 3233) = 1
-  Step 2 (QUANTUM):   find the period r of 3^x mod 3233
+  Step 2 (QUANTUM):   find the cycle length r of 3^x mod 3233
     [quantum run 1] Q = 2^24 = 16,777,216, measured y = 15,873,827
         y/Q = 0.94615382  ->  continued fractions: 123/130  ->  candidate r = 130
         check: 3^130 mod 3233 = 794 != 1 (only a divisor of r); run again and combine (lcm)
     [quantum run 2] Q = 2^24 = 16,777,216, measured y = 10,905,190
         y/Q = 0.64999998  ->  continued fractions: 13/20  ->  candidate r = 20
-        check: 3^260 mod 3233 = 1  -> period r = 260
+        check: 3^260 mod 3233 = 1  -> cycle length r = 260
   Step 3 (classical): a^(r/2) = 3^130 mod 3233 = 794
   Step 4 (classical): gcd(793, 3233) = 61,  gcd(795, 3233) = 53
   Step 5 (classical): phi = 3120,  d = 17^-1 mod 3120 = 2753
@@ -101,9 +101,9 @@ PART 4  CHECK
 
 ## How the attack works
 
-Factoring n reduces to **period finding**. Pick a number a and look at
+Factoring n reduces to **finding a cycle length** (mathematicians call it *order finding*). Pick a number a and look at
 a^1, a^2, a^3, ... mod n. The sequence eventually returns to 1 and repeats.
-The number of steps is the period r.
+The number of steps is the cycle length r.
 
 If r is even, then a^r - 1 = (a^(r/2) - 1)(a^(r/2) + 1) is a multiple of n.
 Usually neither factor is a multiple of n on its own, so p sits in one
@@ -112,13 +112,13 @@ and q in the other, and a gcd pulls each out.
 | # | Step | Who | Toy (n = 3233) |
 |---|------|-----|----------------|
 | 1 | pick a; check gcd(a, n) = 1 | classical | a = 3 |
-| 2 | **find the period r of a^x mod n** | **quantum** | r = 260 |
+| 2 | **find the cycle length r of a^x mod n** | **quantum** | r = 260 |
 | 3 | need r even and a^(r/2) != -1 (mod n), else new a | classical | 3^130 mod 3233 = 794 |
 | 4 | p = gcd(a^(r/2) - 1, n), q = gcd(a^(r/2) + 1, n) | classical | 61, 53 |
 | 5 | phi = (p-1)(q-1), d = e^-1 mod phi | classical | 3120, 2753 |
 | 6 | m = c^d mod n | classical | 65 |
 
-Step 2 has no known fast classical method; the period can be nearly as large
+Step 2 has no known fast classical method; the cycle length can be nearly as large
 as n. A quantum computer finds it in time polynomial in the number of digits.
 
 ## The quantum step: two stand-ins
@@ -160,7 +160,7 @@ which is exactly what a real device would return.
 ```
 demo.py                  the story: Alice, Bob, Eve, check
 shor_rsa/rsa_toy.py      key generation, encrypt, decrypt (textbook RSA)
-shor_rsa/period.py       period finding: classical oracle and simulated quantum
+shor_rsa/period.py       cycle-length finding: classical oracle and simulated quantum
 shor_rsa/attack.py       Shor's classical wrapper + rebuilding the private key
 tests/                   unittest suite
 TECHNICAL-BRIEF.md       the state of RSA (Dec 2026): rumours, facts, action plan
