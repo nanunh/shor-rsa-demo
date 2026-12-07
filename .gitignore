@@ -7,3 +7,7 @@ venv/
 
 # Private working notes for the migration hub (never pushed)
 migration/_private/
+
+# LinkedIn article drafts and covers for each release (posted on LinkedIn, not in the repo)
+/rsa-lattice-*/article/
+/rsa-lattice-2/REVIEW-CHECKLIST.md

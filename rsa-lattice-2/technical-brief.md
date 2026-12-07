@@ -2,9 +2,9 @@
 
 *Companion to the LinkedIn article "RSA hides a pattern a quantum computer can find. Its replacement doesn't." (Executive brief, part 2, December 2026; link to be added once it is published.)*
 
-This brief is the in-depth version of the article, for security and IT teams. It follows the article section by section, so that anyone who reads a point in the article can find its full explanation here. The programs it refers to are in this folder and run in a few seconds on any laptop (see [the guide's README](../README.md#learn-run-the-demos)).
+This brief is the in-depth version of the article, for security and IT teams. It follows the article section by section, so that anyone who reads a point in the article can find its full explanation here. The programs it refers to are in this folder and run in a few seconds on any laptop (see [the guide's README](code/README.md#learn-run-the-demos)).
 
-Claims are labelled the same way as in the first [Technical Brief](../../TECHNICAL-BRIEF.md): **[Confirmed]** means a primary source confirms it, **[Reported]** means a credible source reported it, and **[Our estimate]** is our own judgement.
+Claims are labelled the same way as in the first [Technical Brief](../TECHNICAL-BRIEF.md): **[Confirmed]** means a primary source confirms it, **[Reported]** means a credible source reported it, and **[Our estimate]** is our own judgement.
 
 ## Contents
 
@@ -28,9 +28,9 @@ Claims are labelled the same way as in the first [Technical Brief](../../TECHNIC
 
 *Article: "RSA's weakness is a hidden pattern."*
 
-An RSA public key contains a large number n, which is the product of two secret primes. Anyone who finds the two primes can rebuild the private key. Section 4 of the [first Technical Brief](../../TECHNICAL-BRIEF.md#4-how-shors-algorithm-breaks-rsa) explains the attack in full; here is the short version with the textbook key n = 3233 = 61 × 53.
+An RSA public key contains a large number n, which is the product of two secret primes. Anyone who finds the two primes can rebuild the private key. Section 4 of the [first Technical Brief](../TECHNICAL-BRIEF.md#4-how-shors-algorithm-breaks-rsa) explains the attack in full; here is the short version with the textbook key n = 3233 = 61 × 53.
 
-Pick a number, say 3, and compute 3^1, 3^2, 3^3 and so on, keeping only the remainder after dividing by 3233 each time. The remainders eventually repeat, and for 3 the repeat comes every 260 steps: 260 is the **cycle length** (mathematicians call it the *order*). Half of 260 is 130, and 3^130 leaves a remainder of 794. The two numbers either side of it, 793 and 795, each share one of the secret primes with 3233: the greatest common divisor of 793 and 3233 is 61, and that of 795 and 3233 is 53. Both primes are found. [Confirmed: run `python demo.py` at the top of the repository, or check the numbers by hand.]
+Pick a number, say 3, and compute 3^1, 3^2, 3^3 and so on, keeping only the remainder after dividing by 3233 each time. The remainders eventually repeat, and for 3 the repeat comes every 260 steps: 260 is the **cycle length** (mathematicians call it the *order*). Half of 260 is 130, and 3^130 leaves a remainder of 794. The two numbers either side of it, 793 and 795, each share one of the secret primes with 3233: the greatest common divisor of 793 and 3233 is 61, and that of 795 and 3233 is 53. Both primes are found. [Confirmed: run `python rsa-lattice-1/code/demo.py` from the top of the repository, or check the numbers by hand.]
 
 Every step of that calculation is fast on an ordinary computer except one: finding the cycle length when n has 617 digits instead of 4. That step is what Peter Shor showed a quantum computer can do quickly, because a quantum computer can work on all the powers at once and then use interference (the quantum Fourier transform) to make the repeat length stand out.
 
@@ -48,7 +48,7 @@ ML-KEM and ML-DSA are built on a problem called **learning with errors**, introd
 
 ### Walk-through: `lwe_by_hand.py`
 
-The program [`lwe_by_hand.py`](lwe_by_hand.py) runs the scheme with numbers small enough to check by hand. All arithmetic is **mod 97**: numbers wrap around at 97, like a clock. The values below are from the default run (`python migration/learn/lwe_by_hand.py`).
+The program [`lwe_by_hand.py`](code/learn/lwe_by_hand.py) runs the scheme with numbers small enough to check by hand. All arithmetic is **mod 97**: numbers wrap around at 97, like a clock. The values below are from the default run (`python rsa-lattice-2/code/learn/lwe_by_hand.py`).
 
 **Alice's keys.** Alice's secret is four numbers, s = (41, 19, 50, 83). Her public key is eight rows. Each row has four random numbers a, and one number b = (a · s + e) mod 97, where a · s means multiplying the a's by the matching secret numbers and adding them up, and e is a small error of −1, 0 or +1:
 
@@ -75,7 +75,7 @@ The scheme works because the errors are small: as long as they add up to less th
 
 ### From the toy to the real thing
 
-The toy has 4 secret numbers mod 97, so Eve could simply try all 97^4 ≈ 88.5 million possibilities. ML-KEM-768 uses the same idea at a size where that is impossible: its secret is 768 numbers (three blocks of 256) in arithmetic mod 3,329, with small errors between −2 and +2 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), parameter set ML-KEM-768). [Confirmed] The blocks let it work with whole polynomials at once, which keeps it fast; this structured version is called *module* learning with errors. You can run the real standard in [`mlkem_demo.py`](mlkem_demo.py), and the real signature standard in [`mldsa_demo.py`](mldsa_demo.py).
+The toy has 4 secret numbers mod 97, so Eve could simply try all 97^4 ≈ 88.5 million possibilities. ML-KEM-768 uses the same idea at a size where that is impossible: its secret is 768 numbers (three blocks of 256) in arithmetic mod 3,329, with small errors between −2 and +2 ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), parameter set ML-KEM-768). [Confirmed] The blocks let it work with whole polynomials at once, which keeps it fast; this structured version is called *module* learning with errors. You can run the real standard in [`mlkem_demo.py`](code/learn/mlkem_demo.py), and the real signature standard in [`mldsa_demo.py`](code/learn/mldsa_demo.py).
 
 ### Why there is no pattern for a quantum computer to find
 
@@ -89,7 +89,7 @@ Lattice cryptography is not proven unbreakable, and nothing in cryptography is. 
 
 [Anthropic's 30 November papers](https://www.anthropic.com/news/discovering-cryptographic-weaknesses) described new theoretical quantum methods against lattice cryptography. [Confirmed] [Independent reviewers at Trail of Bits](https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/) found no practical impact on the standards today. [Reported] Research keeps moving, and that is the reason for hybrid deployment.
 
-**Hybrid** key exchange combines a classical method and a post-quantum one, so that a connection stays secure as long as either holds. On the web this is X25519MLKEM768, standardised in [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.txt) (August 2026). [Confirmed] The browser sends its ML-KEM-768 public key and its X25519 public key together (1,216 bytes); the server replies with an ML-KEM ciphertext and its own X25519 key (1,120 bytes); and both sides join the two 32-byte secrets, ML-KEM first, into one 64-byte secret that feeds the rest of the handshake (RFC 10024, sections 4.1 to 4.3). [Confirmed] [`hybrid_kem.py`](hybrid_kem.py) carries out exactly these steps. If X25519 falls to a quantum computer, the ML-KEM half still protects the session; if a flaw is found in ML-KEM, the X25519 half still does.
+**Hybrid** key exchange combines a classical method and a post-quantum one, so that a connection stays secure as long as either holds. On the web this is X25519MLKEM768, standardised in [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.txt) (August 2026). [Confirmed] The browser sends its ML-KEM-768 public key and its X25519 public key together (1,216 bytes); the server replies with an ML-KEM ciphertext and its own X25519 key (1,120 bytes); and both sides join the two 32-byte secrets, ML-KEM first, into one 64-byte secret that feeds the rest of the handshake (RFC 10024, sections 4.1 to 4.3). [Confirmed] [`hybrid_kem.py`](code/learn/hybrid_kem.py) carries out exactly these steps. If X25519 falls to a quantum computer, the ML-KEM half still protects the session; if a flaw is found in ML-KEM, the X25519 half still does.
 
 For signatures that must be trusted for many years, such as root certificates and firmware, there is also SLH-DSA ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)), which is built on hash functions instead of lattices and so does not depend on the same mathematics. [Confirmed]
 
@@ -97,7 +97,7 @@ For signatures that must be trusted for many years, such as root certificates an
 
 *Article: "What the switch costs."*
 
-The algorithms are free and already built into the major software, so the cost is in size and testing. These are the sizes, in bytes, measured by [`sizes.py`](sizes.py) for the post-quantum algorithms (they match FIPS 203 and FIPS 204) and taken from the standards for the classical ones: [Confirmed]
+The algorithms are free and already built into the major software, so the cost is in size and testing. These are the sizes, in bytes, measured by [`sizes.py`](code/learn/sizes.py) for the post-quantum algorithms (they match FIPS 203 and FIPS 204) and taken from the standards for the classical ones: [Confirmed]
 
 | Algorithm | Used for | Public key | Ciphertext or signature | Quantum-safe? |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ NIST has published three post-quantum standards and is working on two more. Each
 
 **How it works.** Module learning with errors: the toy scheme in section 3, scaled up to blocks of 256-number polynomials in arithmetic mod 3,329. [Confirmed: FIPS 203]
 
-**Sizes, in bytes** (measured by [`sizes.py`](sizes.py), matching FIPS 203): [Confirmed]
+**Sizes, in bytes** (measured by [`sizes.py`](code/learn/sizes.py), matching FIPS 203): [Confirmed]
 
 | Parameter set | Public key | Ciphertext | Shared secret | Security level |
 |---|---|---|---|---|
@@ -162,7 +162,7 @@ NIST has published three post-quantum standards and is working on two more. Each
 
 **Watch out for.** Larger messages than X25519 (section 5), and implementations that leak timing information. Use a well-maintained library, never your own code. [Our estimate]
 
-**Try it:** [`mlkem_demo.py`](mlkem_demo.py), [`hybrid_kem.py`](hybrid_kem.py).
+**Try it:** [`mlkem_demo.py`](code/learn/mlkem_demo.py), [`hybrid_kem.py`](code/learn/hybrid_kem.py).
 
 ### ML-DSA: everyday signatures
 
@@ -184,7 +184,7 @@ NIST has published three post-quantum standards and is working on two more. Each
 
 **Watch out for.** Signatures about 50 times larger than Ed25519's, which matters for certificate chains, tokens and constrained devices. [Confirmed for the sizes; the impact is our estimate]
 
-**Try it:** [`mldsa_demo.py`](mldsa_demo.py).
+**Try it:** [`mldsa_demo.py`](code/learn/mldsa_demo.py).
 
 ### SLH-DSA: the conservative backup for signatures
 
@@ -205,7 +205,7 @@ There are 12 parameter sets in all: three security levels (128, 192, 256), each 
 
 **Watch out for.** Signatures from about 8 KB to 17 KB at the lowest security level, and much slower signing than ML-DSA. [Confirmed for the sizes]
 
-**Try it:** [`slhdsa_demo.py`](slhdsa_demo.py), which signs a thermostat firmware update and rejects a tampered copy.
+**Try it:** [`slhdsa_demo.py`](code/learn/slhdsa_demo.py), which signs a thermostat firmware update and rejects a tampered copy.
 
 ### FN-DSA (Falcon): smaller lattice signatures, not yet final
 

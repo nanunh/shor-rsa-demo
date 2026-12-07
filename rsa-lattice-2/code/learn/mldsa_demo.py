@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Digital signatures with ML-DSA-65 (FIPS 204), the lattice replacement for RSA signatures.
 
-    python migration/learn/mldsa_demo.py
+    python rsa-lattice-2/code/learn/mldsa_demo.py
 
 Uses dilithium-py, a pure-Python implementation written for reading, not for
 production: it is slow and not hardened against timing attacks.

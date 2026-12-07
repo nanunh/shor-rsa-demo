@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Break toy RSA with Shor's algorithm, start to finish.
 
-    python demo.py                      # 61 x 53, simulated quantum step
-    python demo.py --mode oracle        # quantum step as a black box (no numpy needed)
-    python demo.py --a 2                # watch a bad choice of a get rejected
-    python demo.py --p 7 --q 11 --m 9   # your own numbers
+    python rsa-lattice-1/code/demo.py                     # 61 x 53, simulated quantum step
+    python rsa-lattice-1/code/demo.py --mode oracle       # quantum step as a black box (no numpy needed)
+    python rsa-lattice-1/code/demo.py --a 2               # watch a bad choice of a get rejected
+    python rsa-lattice-1/code/demo.py --p 7 --q 11 --m 9  # your own numbers
 """
 
 import argparse

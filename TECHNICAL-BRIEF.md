@@ -234,7 +234,7 @@ Elliptic curves would also fall to a large enough quantum computer: a [variant o
 
 ## 9. Action plan
 
-In order of priority. For the full method behind this table, step by step, see the [Migration Playbook](migration/PLAYBOOK.md).
+In order of priority. For the full method behind this table, step by step, see the [Migration Playbook](PLAYBOOK.md).
 
 | Priority | Area | What to do | Stopgap | Target |
 |---|---|---|---|---|
@@ -262,7 +262,7 @@ In 2024 [NIST published the first post-quantum standards](https://www.nist.gov/n
 
 That is why the recommended rollout is **[hybrid](https://www.rfc-editor.org/rfc/rfc10024.txt)**: a connection combines today's encryption with post-quantum encryption, so that it stays secure as long as either one holds. If X25519 turns out to be weakened, the ML-KEM half still protects hybrid traffic, and if ML-KEM turns out to be weaker than expected, X25519 still does.
 
-For how ML-KEM, ML-DSA and SLH-DSA work, with runnable demos and the full size comparison, see [Technical Brief 2: Why lattices survive Shor](migration/learn/TECHNICAL-BRIEF-2.md) and the [migration guide](migration/README.md).
+For how ML-KEM, ML-DSA and SLH-DSA work, with runnable demos and the full size comparison, see [Technical Brief 2: Why lattices survive Shor](rsa-lattice-2/technical-brief.md) and the [migration guide](rsa-lattice-2/code/README.md).
 
 ## 11. Try the demo
 
@@ -275,11 +275,13 @@ See the [README](README.md) for installation on Linux, macOS and Windows. In sho
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-python demo.py                 # simulated quantum step
-python demo.py --mode oracle   # no numpy needed
-python demo.py --a 2           # watch a bad choice of a get rejected
-python -m unittest -v          # run the tests
+pip install -r rsa-lattice-1/code/requirements.txt
+python rsa-lattice-1/code/demo.py                # simulated quantum step
+python rsa-lattice-1/code/demo.py --mode oracle  # no numpy needed
+python rsa-lattice-1/code/demo.py --a 2          # watch a bad choice of a get rejected
+
+# run the tests
+python -m unittest discover -s rsa-lattice-1/code/tests -t rsa-lattice-1/code -v
 ```
 
 Eve's attack, from a default run (abridged):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Signatures with SLH-DSA (FIPS 205): the conservative, hash-based backup to ML-DSA.
 
-    python migration/learn/slhdsa_demo.py
+    python rsa-lattice-2/code/learn/slhdsa_demo.py
 
 SLH-DSA's security rests only on hash functions (here SHA-256), not on
 lattices. If a flaw were ever found in lattice cryptography, SLH-DSA would be

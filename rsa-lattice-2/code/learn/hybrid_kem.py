@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hybrid key exchange: X25519 + ML-KEM-768, the way browsers do it today.
 
-    python migration/learn/hybrid_kem.py
+    python rsa-lattice-2/code/learn/hybrid_kem.py
 
 TLS calls this X25519MLKEM768. The connection's secret combines a classical
 X25519 secret and a post-quantum ML-KEM secret, so an attacker must break

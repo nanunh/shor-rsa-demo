@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Lattice encryption by hand: the idea behind ML-KEM, with tiny numbers.
 
-    python migration/learn/lwe_by_hand.py               # Bob sends the letter "A"
-    python migration/learn/lwe_by_hand.py --letter Q    # any letter
-    python migration/learn/lwe_by_hand.py --seed 3      # a different key
+    python rsa-lattice-2/code/learn/lwe_by_hand.py               # Bob sends the letter "A"
+    python rsa-lattice-2/code/learn/lwe_by_hand.py --letter Q    # any letter
+    python rsa-lattice-2/code/learn/lwe_by_hand.py --seed 3      # a different key
 
 TEACHING CODE ONLY. Tiny numbers so every value can be checked by hand.
 Do not use it to protect anything.

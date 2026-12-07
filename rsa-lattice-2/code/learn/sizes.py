@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How much bigger are the post-quantum keys? A size table, measured where possible.
 
-    python migration/learn/sizes.py
+    python rsa-lattice-2/code/learn/sizes.py
 
 ML-KEM, ML-DSA and SLH-DSA sizes are measured by running the Python implementations
 (and match FIPS 203, FIPS 204 and FIPS 205). RSA, X25519 and Ed25519 sizes are the raw

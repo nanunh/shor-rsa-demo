@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Alice, Bob and Eve again, this time with ML-KEM-768 (FIPS 203).
 
-    python migration/learn/mlkem_demo.py
+    python rsa-lattice-2/code/learn/mlkem_demo.py
 
 Uses kyber-py, a pure-Python implementation written for reading, not for
 production: it is slow and not hardened against timing attacks.
@@ -44,7 +44,7 @@ def main():
     print(f"  Eve recorded the public key ({len(ek):,} bytes) and the ciphertext ({len(ct):,} bytes).")
     print("  Against RSA, she would factor n with Shor's algorithm. Here there is no n")
     print("  to factor: the key hides a secret inside 768 noisy equations mod 3329,")
-    print("  the same idea as migration/learn/lwe_by_hand.py with much bigger numbers.")
+    print("  the same idea as rsa-lattice-2/code/learn/lwe_by_hand.py with much bigger numbers.")
     print("  This is why recorded traffic protected by ML-KEM stays safe if a large")
     print("  quantum computer is built later ('harvest now, decrypt later' fails).")
 
