@@ -1,14 +1,14 @@
 # shor-rsa-demo
 
-Runnable, step-by-step teaching code on the quantum threat to RSA and what replaces it. Each idea is shown first with numbers small enough to check by hand, then with the real standards, and every demo prints its values along the way.
+Runnable, step-by-step code on the quantum threat to RSA and what replaces it. Each idea is shown first with numbers small enough to check by hand, then with the real standards, and finally switched on with the real tools that run on Linux servers. Every demo prints its values along the way.
 
 The repository follows a series of LinkedIn posts. Post 1 shows how Shor's algorithm could be used to hack RSA, with the quantum step simulated on an ordinary computer. Post 2 shows how the new lattice-based standards hide their secrets so that the same attack has nothing to work on. Post 3 switches the new standards on with real tools. None of it breaks real keys: real 2048-bit RSA keys remain far beyond any quantum computer today.
 
-> Everything here is teaching code. It is slow, uses tiny numbers and does not defend against timing attacks. Do not use it to protect anything.
+> The Python code in `rsa-lattice-1/` and `rsa-lattice-2/` is teaching code. It is slow, uses tiny numbers and does not defend against timing attacks. Do not use it to protect anything. The examples in `rsa-lattice-3/` use production tools (OpenSSL, OpenSSH, nginx), but they are examples, not a hardened product.
 
 ## What's in this repository
 
-There is one folder per post. Read in order, they go from **the threat** to **the replacement**, then to **switching it on** and **running the migration**. Each folder holds a `code/` folder with its own README, and most also have an in-depth `technical-brief.md`.
+There is one folder per post. Read in order, they go from **the threat** to **the replacement**, then to **switching it on** and **running the migration**. Each folder has its own `README.md`, which describes everything in it and where to start. Inside, a `technical-brief.md` gives the in-depth explanation and a `code/` folder holds the demos or examples, with their own README.
 
 **Shared files, at the top of the repository**
 
@@ -16,6 +16,7 @@ There is one folder per post. Read in order, they go from **the threat** to **th
 README.md            this page
 TECHNICAL-BRIEF.md   Post 1 brief: the state of RSA in December 2026
 PLAYBOOK.md          the 7-step migration method, used by every release
+lattice-glossary.md  glossary of post-quantum terms, and how ML-KEM works inside
 images/              figures for the Post 1 brief
 LICENSE              MIT
 ```
@@ -30,6 +31,7 @@ The **[Migration Playbook](PLAYBOOK.md)** is the method behind all four folders:
 
 ```
 rsa-lattice-1/
+├── README.md            what is in this folder and where to start
 ├── technical-brief.md   the state of RSA in Dec 2026: rumours vs facts, the RSA-896 break, an action plan
 └── code/                Shor's algorithm against a toy key (n = 3233 = 61 × 53)
     ├── README.md        how to run it, what it prints, how the attack works, toy vs real
@@ -39,7 +41,7 @@ rsa-lattice-1/
 ```
 
 **The takeaway:** finding the cycle length is the only step that needs a quantum computer; everything else is fast classical math.
-Read the [Technical Brief](TECHNICAL-BRIEF.md), or the [Executive Brief on LinkedIn](https://www.linkedin.com/pulse/executive-brief-what-rsa-rumours-mean-your-nanu-swamy-ypwrc/) for leadership. Run [the Shor demo](rsa-lattice-1/code/README.md).
+Start with [the folder's README](rsa-lattice-1/README.md). Read the [Technical Brief](TECHNICAL-BRIEF.md), or the [Executive Brief on LinkedIn](https://www.linkedin.com/pulse/executive-brief-what-rsa-rumours-mean-your-nanu-swamy-ypwrc/) for leadership. Run [the Shor demo](rsa-lattice-1/code/README.md).
 
 ### [`rsa-lattice-2/`](rsa-lattice-2/): the replacement (Post 2)
 
@@ -49,6 +51,7 @@ Read the [Technical Brief](TECHNICAL-BRIEF.md), or the [Executive Brief on Linke
 
 ```
 rsa-lattice-2/
+├── README.md            what is in this folder and where to start
 ├── technical-brief.md   why lattices survive Shor, what the switch costs, the new algorithms at a glance
 └── code/                pure-Python teaching demos
     ├── README.md        the migration guide: setup, and what each demo shows
@@ -57,7 +60,7 @@ rsa-lattice-2/
 ```
 
 **The takeaway:** the secret is hidden in small errors, so there is no repeating pattern for a quantum computer to find. The price is size: the new keys and signatures are 3 to 81 times larger.
-Read [Technical Brief 2: Why lattices survive Shor](rsa-lattice-2/technical-brief.md). Run [the demos](rsa-lattice-2/code/README.md).
+Start with [the folder's README](rsa-lattice-2/README.md). Read [Technical Brief 2: Why lattices survive Shor](rsa-lattice-2/technical-brief.md). Run [the demos](rsa-lattice-2/code/README.md).
 
 ### [`rsa-lattice-3/`](rsa-lattice-3/): switching it on (Post 3, examples ready)
 
@@ -67,19 +70,22 @@ Read [Technical Brief 2: Why lattices survive Shor](rsa-lattice-2/technical-brie
 
 ```
 rsa-lattice-3/
-├── technical-brief.md   Technical Brief 3: what each example shows, with sources
-└── code/
-    ├── README.md        what you need, how to check your tools, what each example does
-    ├── check-tools.sh   says whether this machine's OpenSSL, OpenSSH and nginx are new enough
-    ├── hello-world/     ML-KEM, ML-DSA and SLH-DSA with the openssl command
-    ├── https/           post-quantum HTTPS: a test server, nginx switched on, check any website
-    ├── ssh/             post-quantum SSH: prove it is negotiated, check any server, server config
-    ├── encrypt-a-file/  encrypt a file so only a colleague's ML-KEM key can open it
-    ├── sign-a-release/  sign a software release with ML-DSA; reject tampered downloads
-    └── tests/           runs every example and checks the result
+├── README.md                     what is in this folder and where to start
+├── rsa-to-lattice-explained.md   plain-language explainer: RSA's two jobs, and replacing it step by step
+├── lattice-explainer.html        interactive briefing page for management
+├── technical-brief.md            Technical Brief 3: what each example shows, with sources
+└── code/                         working examples with OpenSSL, OpenSSH and nginx
+    ├── README.md                 what you need, how to check your tools, what each example does
+    ├── check-tools.sh            says whether this machine's OpenSSL, OpenSSH and nginx are new enough
+    ├── hello-world/              ML-KEM, ML-DSA and SLH-DSA with the openssl command
+    ├── https/                    post-quantum HTTPS: a test server, nginx switched on, check any website
+    ├── ssh/                      post-quantum SSH: prove it is negotiated, check any server, server config
+    ├── encrypt-a-file/           encrypt a file so only a colleague's ML-KEM key can open it
+    ├── sign-a-release/           sign a software release with ML-DSA; reject tampered downloads
+    └── tests/                    runs every example and checks the result
 ```
 
-**The takeaway:** hybrid post-quantum HTTPS and SSH already work with the tools in current Linux distributions, and switching HTTPS on is one line of nginx configuration. This covers Steps 3 and 4 of the Playbook, and the long-lived data of Step 2. Read [Technical Brief 3](rsa-lattice-3/technical-brief.md), or run [the examples](rsa-lattice-3/code/README.md).
+**The takeaway:** hybrid post-quantum HTTPS and SSH already work with the tools in current Linux distributions, and switching HTTPS on is one line of nginx configuration. This covers Steps 3 and 4 of the Playbook, and the long-lived data of Step 2. Start with [the folder's README](rsa-lattice-3/README.md). New to the topic? Read the [plain-language explainer](rsa-lattice-3/rsa-to-lattice-explained.md). For the detail, read [Technical Brief 3](rsa-lattice-3/technical-brief.md), or run [the examples](rsa-lattice-3/code/README.md).
 
 ### `rsa-lattice-4/`: running the migration (planned)
 
