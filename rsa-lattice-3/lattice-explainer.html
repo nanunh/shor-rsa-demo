@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lattice Cryptography Briefing</title>
+<meta name="claude:search" content="An animated briefing page that explains why servers should add lattice cryptography (ML-KEM) alongside RSA. A playable scene shows a browser and a server agreeing on a key and proving identity while an attacker records the traffic, then shows what a future quantum computer can and cannot unlock. Also explains Job 1 (key exchange) and Job 2 (certificates), why RSA cannot be removed fully yet, key size costs and a phased plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a one-page security briefing for a manager, calm and exact
+   IDEA a weekly newspaper's explainer page: finding as headline, one working diagram, then ruled sections
+   PICTURE a live wire between browser and server; key shares, certificate and data travel; an attacker records; 2035 replay shows what breaks
+   COLOUR white ground, ink #121212, red #e3120b for danger and the tab, slate #2e6f8e for protected, pale #e3ecf0 panels; night #10191e
+   TYPE Source Serif 4 600 display + Inter text
+   LAYOUT laptop: headline full width, stage full width with step list beside it; phone: title, stage, steps, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#55606a,#9fb0ba);--red:light-dark(#e3120b,#ff5a4e);--slate:light-dark(#2e6f8e,#7cbfdc);--panel:light-dark(#e3ecf0,#18272f);--rule:light-dark(#cfd9df,#2c3e48);--card:light-dark(#ffffff,#13212a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:32ch}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:18px}
+.dek{font-size:18px;margin-top:16px;max-width:62ch}
+.dek b{color:var(--red)}
+.top{border-bottom:1px solid var(--rule);padding-bottom:28px}
+.demo{background:var(--panel)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label.msg{display:flex;flex-direction:column;font-size:13px;color:var(--mute);flex:1 1 220px}
+label.msg input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--ink);background:var(--card);color:var(--ink)}
+.btn{min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.stage{position:relative;background:var(--card);border:1px solid var(--rule);padding:160px 12px 12px;overflow:hidden}
+.node{position:absolute;top:56px;width:clamp(92px,22%,190px);border:2px solid var(--ink);background:var(--card);padding:10px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;z-index:2}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.cli{left:12px}.srv{right:12px}
+.badge{margin-top:8px;font-size:13px;font-weight:600;min-height:18px;color:var(--slate)}
+.wire{position:absolute;top:96px;height:2px;background:var(--ink);opacity:.35}
+.year{position:absolute;top:10px;left:50%;transform:translateX(-50%);font:600 30px "Source Serif 4",Georgia,serif;transition:color .4s}
+.year.late{color:var(--red)}
+.eve{position:relative;border:1px dashed var(--mute);padding:10px 12px;min-height:150px;background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.eve b{font-size:14px}
+.eve .who{font-size:13px;color:var(--mute)}
+.tape{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tape span{font-size:13px;padding:2px 8px;background:var(--panel);border:1px solid var(--rule);white-space:nowrap}
+.out{font-size:14px;font-weight:600;line-height:1.35}
+.out.bad{color:var(--red)}.out.ok{color:var(--slate)}
+.pkt{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:600;padding:4px 9px;white-space:nowrap;border:1px solid;background:var(--card)}
+.pkt.k{border-color:var(--ink)}.pkt.c{border-color:var(--slate);color:var(--slate)}.pkt.d{border-color:var(--red);color:var(--red)}
+.pkt.ghost{opacity:.55;border-style:dashed}
+.steps{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.steps li{padding:10px 0 10px 12px;border-bottom:1px solid var(--rule);border-left:4px solid transparent;color:var(--mute);font-size:15px;transition:all .3s}
+.steps li b{display:block;color:var(--ink);font-size:15px}
+.steps li.on{border-left-color:var(--red);color:var(--ink);background:var(--card)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:8px}
+.three div{border-top:2px solid var(--ink);padding-top:10px}
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.job{border-top:4px solid var(--slate);padding-top:14px}
+.job.j2{border-top-color:var(--mute)}
+.job svg{width:100%;height:120px;display:block;margin-bottom:10px}
+.job dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}
+.job dt{font-weight:600}.job dd{margin:0}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;color:#fff;background:var(--red)}
+.pill.later{background:var(--mute)}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;padding:0;list-style:none;margin:0}
+.why li{border-top:1px solid var(--rule);padding:12px 0}
+.why b{display:block}
+.bars{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 6.5em;gap:8px 14px;align-items:center;font-size:15px;max-width:900px}
+.bars .grp{grid-column:1/-1;font-weight:600;margin-top:10px;border-bottom:1px solid var(--rule)}
+.bar{height:16px;background:var(--mute)}.bar.pq{background:var(--slate)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}
+th{border-bottom:2px solid var(--ink)}
+td:first-child{white-space:nowrap;font-weight:600}
+.src{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+.src a{color:inherit}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:700px){.three,.jobs,.why{grid-template-columns:minmax(0,1fr)}.bars{grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;font-size:14px}}
+@media(max-width:600px){.node{font-size:13px;padding:6px}.node small{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l);font-weight:600;flex:none;width:6.5em}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap top">
+  <span class="tab">Security briefing</span>
+  <h1>Lattice cryptography stops today's recorded traffic being read by tomorrow's quantum computers</h1>
+  <p class="dek"><b>The ask:</b> approve switching our servers' key exchange to hybrid lattice cryptography (ML-KEM) now. Our RSA certificates stay in place until browsers and certificate authorities support lattice certificates, then they are replaced too.</p>
+</div></header>
+
+<section class="band demo" aria-labelledby="dh"><div class="wrap">
+  <h2 id="dh">Watch one secure connection, then fast-forward to 2035</h2>
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Server setting">
+      <button id="mRsa" aria-pressed="true">Today: RSA / ECC only</button>
+      <button id="mPq" aria-pressed="false">Upgraded: + lattice</button>
+    </div>
+    <label class="msg" for="msg">Customer's message (sample)
+      <input id="msg" value="Card 4111 1111 1111 1111, exp 08/29" maxlength="60"></label>
+    <button class="btn go" id="play">Play</button>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+  <div class="dgrid">
+    <div>
+      <div class="stage" id="stage">
+        <div class="year" id="year">2026</div>
+        <div class="wire" id="wire"></div>
+        <div class="node cli" id="cli">Customer's browser<small>e.g. Chrome</small><div class="badge" id="bCli"></div></div>
+        <div class="node srv" id="srv">Our server<small>bank.example</small><div class="badge" id="bSrv"></div></div>
+        <div class="eve" id="eve">
+          <b>Attacker's recorder</b> <span class="who">copies everything on the wire and keeps it for years</span>
+          <div class="tape" id="tape"></div>
+          <div class="out" id="out"></div>
+        </div>
+      </div>
+      <p class="note">The message is really encrypted in your browser with AES-256 as you press Play; the hex shown on the wire is the true ciphertext. The customer data is a made-up sample.</p>
+    </div>
+    <ol class="steps" id="steps">
+      <li><b>Job 1: agree on a secret key</b>Browser and server swap "key shares" and both work out the same secret key.</li>
+      <li><b>Job 2: prove identity</b>The server shows its certificate, its ID card, so the browser knows it's really us.</li>
+      <li><b>Send the data</b>The message is locked with the secret key. The attacker copies it but can't open it today.</li>
+      <li><b>Years pass</b>A large quantum computer is built. The attacker replays the old recording.</li>
+      <li><b>The outcome</b>Whether the recording opens depends only on how Job 1 was done.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>RSA is a public padlock with one private key</h2>
+  <p>Data crosses networks we don't control, so it has to be locked before it leaves. RSA, and its newer cousin elliptic-curve cryptography (ECC), let two computers that have never met lock things for each other in public.</p>
+  <div class="three">
+    <div><h3>Anyone can lock</h3><p>Our server hands out open padlocks (the public key). Any customer can snap one shut on a message.</p></div>
+    <div><h3>Only we can unlock</h3><p>The matching key (the private key) never leaves our server, so only we can open what customers lock.</p></div>
+    <div><h3>Safe because of hard maths</h3><p>The public key hides two huge secret primes multiplied together. Splitting them is impossible for normal computers, but Shor's algorithm on a quantum computer could do it.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>RSA does two jobs, and only one is urgent</h2>
+  <div class="jobs">
+    <article class="job">
+      <svg viewBox="0 0 400 120" aria-hidden="true">
+        <rect x="40" y="52" width="84" height="62" rx="6" fill="var(--slate)"/><path d="M58 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="var(--slate)" stroke-width="10"/>
+        <circle cx="82" cy="78" r="8" fill="var(--bg)"/><rect x="78" y="80" width="8" height="18" fill="var(--bg)"/>
+        <path d="M150 82h100" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 6"/>
+        <rect x="276" y="52" width="84" height="62" rx="6" fill="var(--slate)"/><path d="M294 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="var(--slate)" stroke-width="10"/>
+        <circle cx="318" cy="78" r="8" fill="var(--bg)"/><rect x="314" y="80" width="8" height="18" fill="var(--bg)"/>
+        <text x="200" y="70" text-anchor="middle" font-size="14" fill="var(--ink)" font-family="Inter">same secret key</text>
+      </svg>
+      <h3>Job 1: agree on a secret key <span class="pill">Do now</span></h3>
+      <p>At the start of every connection the browser and server agree on a fresh secret key. Everything after it (logins, balances, files) is locked with that key using fast AES encryption.</p>
+      <dl>
+        <dt>Everyday picture</dt><dd>Handing a friend a house key in a crowded room without anyone copying it.</dd>
+        <dt>Quantum risk</dt><dd>High. An attacker can <b>record today and decrypt later</b> ("harvest now, decrypt later").</dd>
+        <dt>Replace with</dt><dd><b>ML-KEM</b> (NIST FIPS 203), used in hybrid with today's X25519: safe as long as either one holds.</dd>
+        <dt>Effort</dt><dd>Mostly a software update (OpenSSL 3.5+, OpenSSH 10+) and one setting per server or load balancer.</dd>
+      </dl>
+    </article>
+    <article class="job j2">
+      <svg viewBox="0 0 400 120" aria-hidden="true">
+        <rect x="110" y="10" width="180" height="104" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="126" y="30" width="46" height="56" fill="var(--mute)"/><circle cx="149" cy="48" r="10" fill="var(--bg)"/><path d="M133 84a16 14 0 0 1 32 0z" fill="var(--bg)"/>
+        <rect x="186" y="32" width="86" height="8" fill="var(--ink)"/><rect x="186" y="48" width="64" height="6" fill="var(--mute)"/><rect x="186" y="60" width="74" height="6" fill="var(--mute)"/>
+        <circle cx="262" cy="92" r="12" fill="var(--red)"/><path d="M256 92l4 4 8-8" stroke="#fff" stroke-width="3" fill="none"/>
+      </svg>
+      <h3>Job 2: prove identity <span class="pill later">Later</span></h3>
+      <p>Our certificate is a digital ID card signed by a trusted authority. It proves to the browser that it is talking to our real server, not an impostor.</p>
+      <dl>
+        <dt>Everyday picture</dt><dd>Showing your ID card at the door.</dd>
+        <dt>Quantum risk</dt><dd>Low for now. An ID only has to be unforgeable at the moment it is checked; forging a 2026 certificate in 2035 fools no one.</dd>
+        <dt>Replace with</dt><dd><b>ML-DSA</b> lattice signatures (NIST FIPS 204), once browsers and certificate authorities accept them.</dd>
+        <dt>Effort</dt><dd>Larger: the whole chain from certificate authority to every customer's browser must change together.</dd>
+      </dl>
+    </article>
+  </div>
+</div></section>
+
+<section class="band demo"><div class="wrap">
+  <h2>Why we can't switch RSA off completely yet</h2>
+  <ul class="why">
+    <li><b>Browsers won't accept lattice certificates yet.</b>Public certificate authorities don't issue ML-DSA certificates for websites today. If we replaced our RSA certificate now, customers' browsers would refuse to connect.</li>
+    <li><b>SSH has no standard lattice login key yet.</b>SSH logins are already protected by lattice key exchange, but server and user keys remain Ed25519 or RSA until a standard exists.</li>
+    <li><b>Older devices and partners still speak only RSA/ECC.</b>Old phones, partner systems, load balancers, VPN boxes and hardware key stores (HSMs) may not support lattice yet. Hybrid lets them fall back instead of breaking.</li>
+    <li><b>Lattice cryptography is new.</b>Running it alongside the proven classic method means we stay protected even if a flaw is found in one of them.</li>
+    <li><b>Job 2 is not under attack from recordings.</b>Unlike Job 1, a certificate can't be broken later from a recording, so keeping it a while longer costs little risk.</li>
+    <li><b>There is a clear end date.</b>NIST plans to deprecate RSA and ECC after 2030 and disallow them after 2035, which sets our deadline for removing them fully.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The cost: lattice keys and signatures are much larger</h2>
+  <p>This is the main practical hurdle. Larger handshakes must pass through every load balancer, firewall and proxy, so we test before relying on them.</p>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The plan in three stages</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>When</th><th>What we do</th><th>What happens to RSA</th></tr></thead>
+    <tbody>
+      <tr><td>Now</td><td>List every server and service. Update OpenSSL to 3.5+ and OpenSSH to 10+. Turn on hybrid key exchange (X25519MLKEM768) on web servers, SSH and load balancers, then test it end to end.</td><td>Certificates stay RSA/ECC. Job 1 becomes quantum-safe.</td></tr>
+      <tr><td>Next</td><td>Ask vendors (load balancers, VPN, HSMs) for lattice support. Pilot ML-DSA certificates on internal services. Make the algorithm a configuration setting, not code.</td><td>Still in use, alongside lattice.</td></tr>
+      <tr><td>By 2030–35</td><td>Switch public certificates to ML-DSA once browsers and certificate authorities support it. Confirm nothing still depends on RSA/ECC.</td><td>Switched off completely.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<footer class="band src"><div class="wrap">
+  Sources: <a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203 (ML-KEM)</a>, <a href="https://csrc.nist.gov/pubs/fips/204/final">NIST FIPS 204 (ML-DSA)</a>, <a href="https://csrc.nist.gov/pubs/ir/8547/ipd">NIST IR 8547 (transition timeline)</a>, <a href="https://www.openssh.com/pq.html">OpenSSH post-quantum notes</a>. Sizes from FIPS 203/204, RFC 7748 and RFC 8032.
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),tape=$('tape'),out=$('out'),yr=$('year'),steps=[...$('steps').children];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pq=false,run=0;
+
+const sizes=[
+  {g:'Key exchange (Job 1): public key size'},
+  {n:'X25519 (today)',v:32},{n:'ML-KEM-768 (lattice)',v:1184,pq:1},
+  {g:'Signatures (Job 2): signature size'},
+  {n:'Ed25519 (today)',v:64},{n:'RSA-2048 (today)',v:256},{n:'ML-DSA-65 (lattice)',v:3309,pq:1}];
+const max=3309;
+document.querySelectorAll('.stack td').forEach(c=>{c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent;});
+$('bars').innerHTML=sizes.map(s=>s.g?`<div class="grp">${s.g}</div>`:
+  `<div>${s.n}</div><div><div class="bar${s.pq?' pq':''}" style="width:${Math.max(1,s.v/max*100)}%"></div></div><div class="v">${s.v.toLocaleString()} bytes</div>`).join('');
+
+function setMode(p){pq=p;$('mRsa').setAttribute('aria-pressed',!p);$('mPq').setAttribute('aria-pressed',p);reset();}
+$('mRsa').onclick=()=>setMode(false);$('mPq').onclick=()=>setMode(true);
+
+function layout(){
+  const s=stage.getBoundingClientRect(),c=$('cli').getBoundingClientRect(),v=$('srv').getBoundingClientRect();
+  const w=$('wire');w.style.left=(c.right-s.left)+'px';w.style.width=(v.left-c.right)+'px';
+  return {x0:c.right-s.left,x1:v.left-s.left,y:96,ty:$('eve').offsetTop+40,w:s.width};
+}
+const RO=new ResizeObserver(layout);RO.observe(stage);
+
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+async function send(label,cls,toRight,id){
+  const L=layout(),p=document.createElement('div');
+  p.className='pkt '+cls;p.textContent=label;stage.append(p);
+  const pw=p.offsetWidth,a=Math.max(4,L.x0-pw/2),b=Math.min(L.w-pw-4,L.x1-pw/2);
+  const [f,t]=toRight?[a,b]:[b,a],y=L.y-14,D=reduce?1:1500;
+  const g=p.cloneNode(true);g.classList.add('ghost');stage.append(g);
+  const mid=(L.w-pw)/2;
+  p.animate([{transform:`translate(${f}px,${y}px)`},{transform:`translate(${t}px,${y}px)`}],{duration:D,easing:'ease-in-out',fill:'forwards'});
+  g.animate([{transform:`translate(${f}px,${y}px)`,opacity:0},{transform:`translate(${mid}px,${y}px)`,opacity:.6,offset:.5},{transform:`translate(${mid}px,${L.ty}px)`,opacity:0}],{duration:D,easing:'ease-in-out',fill:'forwards'});
+  await wait(D+50);p.remove();g.remove();
+  if(id!==run)return;
+  const t2=document.createElement('span');t2.textContent=label;tape.append(t2);
+}
+
+function mark(i){steps.forEach((li,j)=>li.classList.toggle('on',j===i));}
+
+function reset(){
+  run++;stage.querySelectorAll('.pkt').forEach(p=>p.remove());
+  tape.textContent='';out.textContent='';out.className='out';
+  $('bCli').textContent='';$('bSrv').textContent='';
+  yr.textContent='2026';yr.classList.remove('late');mark(-1);$('play').disabled=false;
+}
+$('reset').onclick=reset;
+
+async function encrypt(msg){
+  const key=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+  try{
+    const k=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(msg)));
+    return {key:hex(key.slice(0,3)).toUpperCase(),ct:hex(ct.slice(0,6))};
+  }catch(e){
+    const m=new TextEncoder().encode(msg).slice(0,6).map((x,i)=>x^key[i]);
+    return {key:hex(key.slice(0,3)).toUpperCase(),ct:hex(m)};
+  }
+}
+
+$('play').onclick=async()=>{
+  reset();const id=run;$('play').disabled=true;
+  const msg=$('msg').value.trim()||'(empty message)';
+  const e=await encrypt(msg);
+  const ks=pq?'Key share: ECC + ML-KEM':'Key share: RSA/ECC';
+  mark(0);
+  await send(ks,'k',true,id);if(id!==run)return;
+  await send(ks,'k',false,id);if(id!==run)return;
+  $('bCli').textContent=$('bSrv').textContent='Secret key '+e.key+'…';
+  await wait(600);if(id!==run)return;
+  mark(1);
+  await send('Certificate (RSA): bank.example','c',false,id);if(id!==run)return;
+  $('bCli').textContent='Identity checked';
+  await wait(600);if(id!==run)return;
+  mark(2);
+  await send('Locked: '+e.ct+'…','d',true,id);if(id!==run)return;
+  $('bSrv').textContent='Message received';
+  out.textContent='Recording kept. Today it is unreadable.';
+  await wait(1200);if(id!==run)return;
+  mark(3);
+  for(const y of [2028,2030,2032,2035]){yr.textContent=y;await wait(350);if(id!==run)return;}
+  yr.classList.add('late');
+  out.textContent='Quantum computer runs Shor’s algorithm on the recorded key shares…';
+  await wait(1600);if(id!==run)return;
+  mark(4);
+  if(pq){
+    out.className='out ok';
+    out.textContent='The ECC half breaks, but the ML-KEM lattice half does not. The secret key stays unknown, so the recording stays locked. (The old certificate expired years ago; forging it now fools no one.)';
+  }else{
+    out.className='out bad';
+    out.textContent='Key share broken, secret key '+e.key+'… recovered. Message revealed: "'+msg+'"';
+  }
+  $('play').disabled=false;
+};
+}
+</script>
+</body>
+</html>
