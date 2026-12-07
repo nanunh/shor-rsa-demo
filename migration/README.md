@@ -12,7 +12,7 @@ The guide comes in four parts, and they are being released one at a time.
 
 | Part | What it gives you | Status |
 |---|---|---|
-| **[Learn](learn/)** | Runnable demos that show how lattice encryption works, with numbers small enough to check by hand, followed by the real standards side by side with RSA. | Available |
+| **[Learn](learn/)** | [Technical Brief 2](learn/TECHNICAL-BRIEF-2.md) and runnable demos that show how lattice encryption works, with numbers small enough to check by hand, followed by the real standards side by side with RSA. | Available |
 | **Implement** | Step-by-step recipes for switching on post-quantum encryption with real tools: OpenSSL, OpenSSH, Go, Java and Python. | Coming next |
 | **Migrate** | A scanner that finds RSA and elliptic-curve keys in your systems, plus templates for inventory, prioritisation and vendor questions. | Planned |
 | **Stay current** | A dated tracker of which browsers, libraries, clouds and devices support the new standards. | Planned |
@@ -62,6 +62,8 @@ python migration\learn\sizes.py
 If PowerShell refuses to run the activate script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use `.venv\Scripts\activate.bat` from the Command Prompt instead.
 
 If you already set up the Shor demo, just activate the same `.venv` and run the `pip install` line again to add the two new libraries.
+
+For the full explanation behind the demos, read **[Technical Brief 2: Why lattices survive Shor](learn/TECHNICAL-BRIEF-2.md)**, the in-depth companion to the second LinkedIn article. It walks through the output of `lwe_by_hand.py` number by number.
 
 Each demo tells a short story and prints every value along the way.
 
