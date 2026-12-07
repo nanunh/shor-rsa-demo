@@ -20,6 +20,8 @@ rumours versus the facts, what quantum computers can and can't do today, the
 RSA-896 break, and a prioritised action plan for IT teams.
 The short version for leadership is the [Executive Brief on LinkedIn](https://www.linkedin.com/pulse/executive-brief-what-rsa-rumours-mean-your-nanu-swamy-ypwrc/).
 
+**New: [Migration guide](migration/README.md)** for moving from RSA to lattice cryptography: runnable demos of how lattice encryption works, the new ML-KEM and ML-DSA standards side by side with RSA, and a seven-step [Migration Playbook](migration/PLAYBOOK.md).
+
 > Toy code for teaching. No padding, tiny primes. Do not use it to protect anything.
 
 ## Run it

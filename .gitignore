@@ -1,5 +1,9 @@
 __pycache__/
 *.pyc
 .venv/
+.venv*/
 venv/
 .pytest_cache/
+
+# Private working notes for the migration hub (never pushed)
+migration/_private/
