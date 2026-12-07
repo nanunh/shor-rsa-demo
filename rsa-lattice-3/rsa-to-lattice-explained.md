@@ -328,11 +328,7 @@ Output of `rsa-lattice-2/code/learn/sizes.py` (all sizes in bytes):
 
 ## 6. Briefing page for management
 
-An interactive briefing page explains all of this for a non-technical audience:
-
-**https://claude.ai/artifact/4cf8uHMJ6C1zgw8vfFWgTC** (private until shared from that page)
-
-Its source is [`lattice-explainer.html`](lattice-explainer.html) in this folder.
+An interactive briefing page explains all of this for a non-technical audience: [`lattice-explainer.html`](lattice-explainer.html) in this folder. Download it and open it in a browser.
 
 What's on it:
 
