@@ -13,7 +13,7 @@ import argparse
 import random
 
 from lattice_toy import (
-    Params, bits_of, centered, decrypt_bit, dot, encrypt_bit, from_bits, keygen, solve_mod,
+    Params, bits_of, decrypt_bit, dot, encrypt_bit, from_bits, keygen, solve_mod,
 )
 
 
@@ -81,7 +81,16 @@ def main(argv=None):
     print(f"  Eve solves them anyway:  {fmt(guess) if guess else 'no solution'}")
     print(f"  Alice's real secret:     {fmt(s)}   -> {'MATCH' if guess == s else 'WRONG'}")
     clean = tuple((a, dot(a, s, q)) for a, _ in pk.rows)
-    print(f"  Remove the errors and solve again: {fmt(solve_mod(clean, q, p.n))}  -> MATCH")
+    clean_guess = solve_mod(clean, q, p.n)
+    print(f"  Remove the errors and solve again: {fmt(clean_guess) if clean_guess else 'no solution'}"
+          f"  -> {'MATCH' if clean_guess == s else 'WRONG'}")
+    if guess == s:
+        exact = [i for i, (a, b) in enumerate(pk.rows) if dot(a, guess, q) == b]
+        print(f"\n  Eve got lucky with this seed. Her algebra uses only {p.n} of the {p.m} equations,")
+        print(f"  and those {p.n} happened to have error 0. (With this seed, {len(exact)} of the {p.m} rows")
+        print(f"  have e = 0: rows {', '.join(map(str, exact))}.) With errors of -1, 0 or +1, that happens")
+        print(f"  about 1 time in 3^{p.n} = {3 ** p.n}. In ML-KEM it would take hundreds of error-free")
+        print("  equations at once, which never happens in practice. Try another --seed.\n")
     print("  The small errors are the whole defence. They turn easy algebra into a")
     print("  hard lattice problem: find the secret that fits every equation 'almost'.")
 

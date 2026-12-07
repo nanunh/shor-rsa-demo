@@ -14,14 +14,15 @@ Claims are labelled the same way as in the first [Technical Brief](../../TECHNIC
 4. [The honest caveat](#4-the-honest-caveat)
 5. [What the switch costs](#5-what-the-switch-costs)
 6. [Three things to do this quarter](#6-three-things-to-do-this-quarter)
-7. [Sources](#7-sources)
+7. [The new algorithms at a glance](#7-the-new-algorithms-at-a-glance)
+8. [Sources](#8-sources)
 
 ## 1. Bottom line
 
 - RSA and elliptic-curve encryption fall to Shor's algorithm because each hides a repeating pattern, and finding the length of that pattern gives away the private key.
 - The replacements, ML-KEM ([FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)) and ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)), hide their secret in a set of equations that each carry a small random error. Without the errors the equations are easy to solve; with them, no fast method is known, on ordinary or quantum computers.
 - That is strong evidence, not a proof, which is why the new methods are being deployed in **hybrid** mode alongside the old ones.
-- The main practical cost is size. The new keys and signatures are 5 to 50 times larger, and the problems this causes show up in network equipment and hardware, not in the algorithms themselves.
+- The main practical cost is size. The lattice keys and signatures are 3 to 18 times larger than RSA-2048 and 24 to 81 times larger than elliptic-curve ones, and the problems this causes show up in network equipment and hardware, not in the algorithms themselves.
 
 ## 2. RSA's weakness is a hidden pattern
 
@@ -127,11 +128,113 @@ Step 5 of the [Migration Playbook](../PLAYBOOK.md#step-5-test-the-larger-keys-be
 | **Start the inventory with your longest-lived secrets.** | List where RSA and elliptic-curve encryption are used, and rank each use by how long its data must stay secret. | [Steps 1 and 2](../PLAYBOOK.md#step-1-take-an-inventory) |
 | **Ask vendors for their ML-KEM and ML-DSA plans in writing.** | Add support for the new standards, and the ability to switch algorithms again, to contracts and renewals. | [Step 7](../PLAYBOOK.md#step-7-build-in-crypto-agility-throughout) |
 
-## 7. Sources
+## 7. The new algorithms at a glance
 
-- NIST: [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final), [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final), [FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final)
+*Reference section: the algorithms this brief mentions, side by side, so that teams can see what each one is for before choosing.*
+
+NIST has published three post-quantum standards and is working on two more. Each replaces a different part of today's RSA and elliptic-curve use.
+
+| Algorithm | Replaces | Built on | Standard | Former name | Status (December 2026) |
+|---|---|---|---|---|---|
+| **ML-KEM** | RSA and X25519 key exchange | Lattices | [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) | Kyber | Final, August 2024 [Confirmed] |
+| **ML-DSA** | RSA and ECDSA/Ed25519 signatures | Lattices | [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) | Dilithium | Final, August 2024 [Confirmed] |
+| **SLH-DSA** | Signatures, as a conservative backup | Hash functions | [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) | SPHINCS+ | Final, 13 August 2024 [Confirmed] |
+| **FN-DSA** | Signatures where size matters | Lattices | FIPS 206 (planned) | Falcon | Not yet final [Confirmed] |
+| **HQC** | Key exchange, as a backup to ML-KEM | Error-correcting codes | Not yet published | HQC | Draft expected, final planned for 2027 [Confirmed] |
+
+### ML-KEM: agreeing on keys
+
+**What it does.** Two parties end up with the same 32-byte secret key, which then encrypts their conversation with an ordinary cipher such as AES. This is the job RSA key transport and X25519 do today. Strictly, ML-KEM is a *key encapsulation mechanism*: one side creates the shared secret and "encapsulates" it for the other, rather than both sides contributing equally as in X25519.
+
+**How it works.** Module learning with errors: the toy scheme in section 3, scaled up to blocks of 256-number polynomials in arithmetic mod 3,329. [Confirmed: FIPS 203]
+
+**Sizes, in bytes** (measured by [`sizes.py`](sizes.py), matching FIPS 203): [Confirmed]
+
+| Parameter set | Public key | Ciphertext | Shared secret | Security level |
+|---|---|---|---|---|
+| ML-KEM-512 | 800 | 768 | 32 | NIST category 1 (comparable to AES-128) |
+| ML-KEM-768 | 1,184 | 1,088 | 32 | NIST category 3 (comparable to AES-192) |
+| ML-KEM-1024 | 1,568 | 1,568 | 32 | NIST category 5 (comparable to AES-256) |
+
+**Where it is used.** In hybrid form (X25519MLKEM768, [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.txt)) by Chrome and other software for HTTPS, and in [OpenSSH's default hybrid key exchange](https://www.openssh.com/pq.html). [Confirmed]
+
+**Which to choose.** ML-KEM-768, in hybrid mode, is the usual default; ML-KEM-1024 for data that needs the highest security margin. [Our estimate, consistent with what browsers deploy]
+
+**Watch out for.** Larger messages than X25519 (section 5), and implementations that leak timing information. Use a well-maintained library, never your own code. [Our estimate]
+
+**Try it:** [`mlkem_demo.py`](mlkem_demo.py), [`hybrid_kem.py`](hybrid_kem.py).
+
+### ML-DSA: everyday signatures
+
+**What it does.** Signs messages, documents, software and certificates so that anyone with the public key can check who signed them and that nothing changed. This is the job RSA and elliptic-curve signatures (ECDSA, Ed25519) do today.
+
+**How it works.** Also lattice-based: its security rests on module learning with errors and a related lattice problem called module short integer solutions. [Confirmed: FIPS 204]
+
+**Sizes, in bytes** (measured, matching FIPS 204): [Confirmed]
+
+| Parameter set | Public key | Signature | Security level |
+|---|---|---|---|
+| ML-DSA-44 | 1,312 | 2,420 | NIST category 2 |
+| ML-DSA-65 | 1,952 | 3,309 | NIST category 3 |
+| ML-DSA-87 | 2,592 | 4,627 | NIST category 5 |
+
+**Where it is used.** Adoption is earlier than for ML-KEM: libraries, code signing and private certificate systems are adding it, while certificates for public websites are still in transition. Part 3 of this guide will cover the current state with working examples. [Our estimate]
+
+**Which to choose.** ML-DSA-65 as the general default. [Our estimate]
+
+**Watch out for.** Signatures about 50 times larger than Ed25519's, which matters for certificate chains, tokens and constrained devices. [Confirmed for the sizes; the impact is our estimate]
+
+**Try it:** [`mldsa_demo.py`](mldsa_demo.py).
+
+### SLH-DSA: the conservative backup for signatures
+
+**What it does.** The same job as ML-DSA, but built only on hash functions such as SHA-256, not on lattices. If a weakness were ever found in lattice cryptography, SLH-DSA would be unaffected. [Confirmed: FIPS 205; based on SPHINCS+]
+
+**How it works.** It builds a very large tree of one-time hash-based signatures; a signature is a path through that tree. "Stateless" means the signer does not have to keep track of which one-time keys it has used, unlike older hash-based schemes. [Confirmed: FIPS 205]
+
+**Sizes, in bytes** (measured with SHA-256, matching FIPS 205): [Confirmed]
+
+| Parameter set | Public key | Signature | Notes |
+|---|---|---|---|
+| SLH-DSA-SHA2-128s | 32 | 7,856 | "s": smaller signatures, slower signing |
+| SLH-DSA-SHA2-128f | 32 | 17,088 | "f": faster signing, larger signatures |
+
+There are 12 parameter sets in all: three security levels (128, 192, 256), each in "s" and "f" versions, using either SHA-2 or SHAKE hashing. [Confirmed]
+
+**Where it fits.** Signatures that are made rarely and must be trusted for a long time: device firmware, root certificates, long-term archives. [Our estimate]
+
+**Watch out for.** Signatures from about 8 KB to 17 KB at the lowest security level, and much slower signing than ML-DSA. [Confirmed for the sizes]
+
+**Try it:** [`slhdsa_demo.py`](slhdsa_demo.py), which signs a thermostat firmware update and rejects a tampered copy.
+
+### FN-DSA (Falcon): smaller lattice signatures, not yet final
+
+**What it is.** A lattice signature scheme built on a different kind of lattice (NTRU lattices), with much smaller signatures than ML-DSA. In March 2025 NIST said a draft "will be released shortly as FIPS 206" ([NIST](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption)); as of December 2026 NIST's project page still describes Falcon as "selected for ongoing standardization; that process is underway" ([NIST PQC project](https://csrc.nist.gov/projects/post-quantum-cryptography)). [Confirmed]
+
+**Sizes.** In the original Falcon submission, Falcon-512 has an 897-byte public key and a 666-byte signature, and Falcon-1024 has 1,793 and 1,280 bytes ([falcon-sign.info](https://falcon-sign.info/)). The final standard may differ. [Reported]
+
+**Why it matters.** Where every byte counts, such as certificate chains, FN-DSA may become the preferred lattice signature once it is final. It is considered harder to implement safely than ML-DSA, because signing uses floating-point arithmetic. [Our estimate]
+
+### HQC: a backup for key exchange, not yet published
+
+**What it is.** On 11 March 2025 NIST selected HQC "which will serve as a backup for ML-KEM". It is built on error-correcting codes rather than lattices, so a breakthrough against lattices would not affect it. NIST planned a draft standard about a year later and a final standard in 2027, and said that ML-KEM "will remain the recommended choice for general encryption" ([NIST](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption)). HQC needs more computing resources than ML-KEM. [Confirmed]
+
+### Choosing, in one table
+
+| Job | Use today | Keep an eye on |
+|---|---|---|
+| Encrypting connections (HTTPS, SSH, VPNs) | ML-KEM-768 in hybrid mode with X25519 | HQC as a backup |
+| Everyday signatures (code, documents, internal certificates) | ML-DSA-65 | FN-DSA for smaller signatures |
+| Long-lived signatures (firmware, root certificates, archives) | SLH-DSA | |
+
+[Our estimate, based on the sources in this section]
+
+## 8. Sources
+
+- NIST: [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final), [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final), [FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final); [HQC selection, March 2025](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption); [Post-quantum cryptography project](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- Falcon: [falcon-sign.info](https://falcon-sign.info/)
 - IETF: [RFC 10024, hybrid key agreement for TLS 1.3](https://www.rfc-editor.org/rfc/rfc10024.txt); [RFC 7748, X25519](https://www.rfc-editor.org/rfc/rfc7748); [RFC 8032, Ed25519](https://www.rfc-editor.org/rfc/rfc8032); [RFC 8017, RSA](https://www.rfc-editor.org/rfc/rfc8017)
 - Background: [Shor's algorithm](https://en.wikipedia.org/wiki/Shor%27s_algorithm), [Hidden subgroup problem](https://en.wikipedia.org/wiki/Hidden_subgroup_problem), [Learning with errors](https://en.wikipedia.org/wiki/Learning_with_errors), [Lattice-based cryptography](https://en.wikipedia.org/wiki/Lattice-based_cryptography)
 - The caveat: [Anthropic, Discovering cryptographic weaknesses](https://www.anthropic.com/news/discovering-cryptographic-weaknesses); [Trail of Bits, On Anthropic's lattice cryptography results](https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/)
 - Deployment problems: [tldr.fail](https://tldr.fail/)
-- Code: [kyber-py](https://github.com/GiacomoPope/kyber-py) and [dilithium-py](https://github.com/GiacomoPope/dilithium-py) by Giacomo Pope
+- Code: [kyber-py](https://github.com/GiacomoPope/kyber-py) and [dilithium-py](https://github.com/GiacomoPope/dilithium-py) by Giacomo Pope; [slh-dsa](https://github.com/colinxu2020/slhdsa) by Colinxu2020

@@ -41,6 +41,12 @@ class TestToyLWE(unittest.TestCase):
         pk, s, _ = keygen(p, random.Random(4), errors=[1, -1, 1, 1, 0, -1, 1, 0])
         self.assertNotEqual(solve_mod(pk.rows, p.q, p.n), s)
 
+    def test_demo_default_seed_shows_eve_failing(self):
+        # lwe_by_hand.py uses seed 7; about 1 seed in 81 lets plain algebra succeed.
+        p = Params()
+        pk, s, _ = keygen(p, random.Random(7))
+        self.assertNotEqual(solve_mod(pk.rows, p.q, p.n), s)
+
 
 class TestX25519(unittest.TestCase):
     """RFC 7748 test vectors."""
@@ -63,7 +69,7 @@ class TestX25519(unittest.TestCase):
 
 
 class TestStandards(unittest.TestCase):
-    """Round trips and sizes for the real NIST standards (FIPS 203 and 204)."""
+    """Round trips and sizes for the real NIST standards (FIPS 203, 204 and 205)."""
 
     def test_ml_kem_768(self):
         from kyber_py.ml_kem import ML_KEM_768
@@ -79,6 +85,15 @@ class TestStandards(unittest.TestCase):
         self.assertTrue(ML_DSA_65.verify(pk, b"pay Bob 100", sig))
         self.assertFalse(ML_DSA_65.verify(pk, b"pay Bob 900", sig))
         self.assertEqual((len(pk), len(sk), len(sig)), (1952, 4032, 3309))
+
+    def test_slh_dsa_sha2_128f(self):
+        # 128f is used here because it signs quickly; 128s is checked in the demo.
+        from slhdsa import KeyPair, sha2_128f
+        kp = KeyPair.gen(sha2_128f)
+        sig = kp.sign_pure(b"firmware v2.1", randomize=True)
+        self.assertTrue(kp.verify_pure(b"firmware v2.1", sig))
+        self.assertFalse(kp.verify_pure(b"firmware v6.6", sig))
+        self.assertEqual((len(kp.pub.digest()), len(sig)), (32, 17088))
 
 
 if __name__ == "__main__":
