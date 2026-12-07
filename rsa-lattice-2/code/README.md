@@ -9,7 +9,7 @@ This second part of the series is about **the replacement**: what replaces RSA, 
 - **The real standards:** ML-KEM for agreeing on keys, ML-DSA for everyday signatures, SLH-DSA as a hash-based backup, and the hybrid X25519 + ML-KEM exchange that browsers use (this code; [Technical Brief 2, section 7](../technical-brief.md#7-the-new-algorithms-at-a-glance)).
 - **What the switch costs:** keys and signatures 3 to 18 times larger than RSA-2048's and 24 to 81 times larger than elliptic-curve ones (`sizes.py`; [Technical Brief 2, section 5](../technical-brief.md#5-what-the-switch-costs)).
 
-It does not cover how RSA is broken; that is [`rsa-lattice-1/`](../../rsa-lattice-1/code/README.md). It also does not cover switching on the new standards with real tools such as OpenSSL and SSH; that is planned for `rsa-lattice-3/`. The order in which to do the work is in the [Migration Playbook](../../PLAYBOOK.md).
+It does not cover how RSA is broken; that is [`rsa-lattice-1/`](../../rsa-lattice-1/code/README.md). It also does not cover switching on the new standards with real tools such as OpenSSL and SSH; that is [`rsa-lattice-3/`](../../rsa-lattice-3/code/README.md). The order in which to do the work is in the [Migration Playbook](../../PLAYBOOK.md).
 
 ## About this guide
 
@@ -17,7 +17,7 @@ This folder is a practical guide for teams that need to move their systems from 
 
 The rest of this repository explains the threat. The [Shor demo](../../rsa-lattice-1/code/README.md) shows, on a toy key, how a quantum computer could be used to hack RSA, and the [Technical Brief](../../TECHNICAL-BRIEF.md) sets out where things stand in December 2026. This folder is about the response: what replaces RSA, why it holds up, and how to switch without breaking anything.
 
-> Everything in `learn/` is teaching code. It is written to be read, not to protect anything: it is slow, and it does not defend against timing attacks. For real systems, use production tools; working examples with them are planned for `rsa-lattice-3/`.
+> Everything in `learn/` is teaching code. It is written to be read, not to protect anything: it is slow, and it does not defend against timing attacks. For real systems, use production tools; working examples with them are in [`rsa-lattice-3/`](../../rsa-lattice-3/code/README.md).
 
 ## How the guide is organised
 

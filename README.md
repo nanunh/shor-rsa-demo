@@ -45,7 +45,7 @@ Read the [Technical Brief](TECHNICAL-BRIEF.md), or the [Executive Brief on Linke
 
 **The question it answers:** what replaces RSA, and why doesn't Shor's algorithm break it?
 
-**What it covers:** the replacement. That means how lattice encryption works and why Shor's algorithm has nothing to attack, the real standards ML-KEM, ML-DSA and SLH-DSA (and the hybrid exchange browsers use), and what the switch costs in size. It does not cover breaking RSA (`rsa-lattice-1/`) or switching on the new standards with real tools (planned for `rsa-lattice-3/`).
+**What it covers:** the replacement. That means how lattice encryption works and why Shor's algorithm has nothing to attack, the real standards ML-KEM, ML-DSA and SLH-DSA (and the hybrid exchange browsers use), and what the switch costs in size. It does not cover breaking RSA (`rsa-lattice-1/`) or switching on the new standards with real tools (`rsa-lattice-3/`).
 
 ```
 rsa-lattice-2/
@@ -67,6 +67,7 @@ Read [Technical Brief 2: Why lattices survive Shor](rsa-lattice-2/technical-brie
 
 ```
 rsa-lattice-3/
+├── technical-brief.md   Technical Brief 3: what each example shows, with sources
 └── code/
     ├── README.md        what you need, how to check your tools, what each example does
     ├── check-tools.sh   says whether this machine's OpenSSL, OpenSSH and nginx are new enough
@@ -78,8 +79,7 @@ rsa-lattice-3/
     └── tests/           runs every example and checks the result
 ```
 
-**The takeaway:** hybrid post-quantum HTTPS and SSH already work with the tools in current Linux distributions, and switching HTTPS on is one line of nginx configuration. This covers Steps 3 and 4 of the Playbook, and the long-lived data of Step 2. A Technical Brief for this part will follow.
-Run [the examples](rsa-lattice-3/code/README.md).
+**The takeaway:** hybrid post-quantum HTTPS and SSH already work with the tools in current Linux distributions, and switching HTTPS on is one line of nginx configuration. This covers Steps 3 and 4 of the Playbook, and the long-lived data of Step 2. Read [Technical Brief 3](rsa-lattice-3/technical-brief.md), or run [the examples](rsa-lattice-3/code/README.md).
 
 ### `rsa-lattice-4/`: running the migration (planned)
 
