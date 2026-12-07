@@ -234,12 +234,12 @@ Elliptic curves would also fall to a large enough quantum computer: a [variant o
 
 ## 9. Action plan
 
-In order of priority:
+In order of priority. For the full method behind this table, step by step, see the [Migration Playbook](migration/PLAYBOOK.md).
 
 | Priority | Area | What to do | Stopgap | Target |
 |---|---|---|---|---|
 | Now | Inventory | Find every use of RSA and elliptic-curve encryption: website certificates and servers, SSH keys, VPNs, software signing, login and API tokens (JWT, SAML, OIDC), hardware security modules, device firmware, and the systems partners and vendors run for you. Give each system an owner. | A spreadsheet is fine to start. | A maintained list of all cryptography in use. |
-| Now | Web connections (TLS) | Confirm that hybrid post-quantum key exchange ([X25519MLKEM768](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)) is used end to end. Chrome and OpenSSL already use it by default, so check the equipment in between: load balancers, content delivery networks, proxies, internal services and older clients. | Hybrid stays safe as long as either half holds. | Hybrid everywhere, then fully post-quantum. |
+| Now | Web connections (TLS) | Confirm that hybrid post-quantum key exchange ([X25519MLKEM768](https://www.rfc-editor.org/rfc/rfc10024.txt)) is used end to end. Chrome and OpenSSL already use it by default, so check the equipment in between: load balancers, content delivery networks, proxies, internal services and older clients. | Hybrid stays safe as long as either half holds. | Hybrid everywhere, then fully post-quantum. |
 | Now | Remote server access (SSH) | Make sure the [hybrid post-quantum key exchange that recent OpenSSH versions use by default](https://www.openssh.com/pq.html) is actually negotiated, and find old servers and clients that fall back to older methods. | Switch off non-hybrid fallbacks where possible. | Hybrid key exchange only. |
 | Next | Digital signatures and certificates | Plan the migration of Ed25519 SSH keys, ES256 login tokens and elliptic-curve certificates. OpenSSH 10.6 [reportedly](https://www.youtube.com/watch?v=NQruQGdaxL8) adds a hybrid key type that pairs Ed25519 with a post-quantum signature. | US government guidance: RSA with 3072-bit keys or the P-384 curve for new root certificates; RSA-2048 only for older systems. | ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)), with SLH-DSA ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)) as a backup. |
 | Next | VPNs | For WireGuard, switch on its [pre-shared key option](https://www.wireguard.com/protocol/), as its creator has advised; a second version is in development. Ask other VPN vendors for their post-quantum plans. | Pre-shared keys. | A post-quantum VPN. |
@@ -260,7 +260,9 @@ In 2024 [NIST published the first post-quantum standards](https://www.nist.gov/n
 
 **An honest caveat.** Lattice cryptography is not proven unbreakable; nothing in cryptography is. [Anthropic's 30 November papers](https://www.anthropic.com/news/discovering-cryptographic-weaknesses) described new theoretical quantum methods against lattice cryptography. [Reviewers found no practical impact today](https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/), but research keeps moving.
 
-That is why the recommended rollout is **[hybrid](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)**: a connection combines today's encryption with post-quantum encryption, so that it stays secure as long as either one holds. If X25519 turns out to be weakened, the ML-KEM half still protects hybrid traffic, and if ML-KEM turns out to be weaker than expected, X25519 still does.
+That is why the recommended rollout is **[hybrid](https://www.rfc-editor.org/rfc/rfc10024.txt)**: a connection combines today's encryption with post-quantum encryption, so that it stays secure as long as either one holds. If X25519 turns out to be weakened, the ML-KEM half still protects hybrid traffic, and if ML-KEM turns out to be weaker than expected, X25519 still does.
+
+For how ML-KEM, ML-DSA and SLH-DSA work, with runnable demos and the full size comparison, see [Technical Brief 2: Why lattices survive Shor](migration/learn/TECHNICAL-BRIEF-2.md) and the [migration guide](migration/README.md).
 
 ## 11. Try the demo
 
