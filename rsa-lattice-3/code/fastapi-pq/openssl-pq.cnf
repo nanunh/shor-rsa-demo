@@ -1,0 +1,15 @@
+# OpenSSL settings for the app's TLS. Python's ssl module, and so uvicorn,
+# picks these up through the OPENSSL_CONF environment variable.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_sect
+
+[ssl_sect]
+system_default = system_default_sect
+
+[system_default_sect]
+MinProtocol = TLSv1.2
+# Job 1: hybrid lattice key exchange first, classic fallbacks for old clients.
+# Same idea as nginx's:  ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+Groups = X25519MLKEM768:X25519:prime256v1
