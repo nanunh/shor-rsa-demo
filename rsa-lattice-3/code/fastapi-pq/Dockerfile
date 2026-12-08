@@ -7,7 +7,10 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
-COPY openssl-pq.cnf start.sh ./
+COPY openssl-pq.cnf start.sh smoke_test.py ./
+# Users database and the session-signing secret live here; mount a volume to keep them.
+ENV DATA_DIR=/data
+RUN mkdir -p /data
 ENV OPENSSL_CONF=/srv/openssl-pq.cnf
 ENV PORT=7654
 EXPOSE 7654
